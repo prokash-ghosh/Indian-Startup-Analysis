@@ -1,0 +1,20 @@
+import streamlit as st
+import pandas as pd
+
+df = pd.read_csv("startup_funding.csv")
+
+df["Investors Name"] = df["Investors Name"].fillna("Undisclosed")
+st.dataframe(df)
+
+st.sidebar.title("Startup Funding Analysis")
+option = st.sidebar.selectbox("Select One",["Overall Analysis","StartUp","Investors"])
+if option == "Overall Analysis":
+    st.title("Overall Analysis")
+elif option == "StartUp":
+    startup = st.sidebar.selectbox("Select StartUp",sorted(df["Startup Name"].unique().tolist()))
+    bttn1 = st.sidebar.button("Find StartUp Details")
+    st.title("StartUp Analysis")
+else:
+    investor = st.sidebar.selectbox("Select Investor",sorted(df["Investors Name"].unique().tolist()))
+    bttn2 = st.sidebar.button("Find Investor Details")
+    st.title("Investor Analysis")
