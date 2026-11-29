@@ -3,3 +3,5 @@ app.py
 file.py
 image.png
 login.py
+startup_funding_cleaned.csv
+startup_funding_backup.csv
