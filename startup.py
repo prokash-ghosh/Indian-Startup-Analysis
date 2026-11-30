@@ -4,7 +4,12 @@ import pandas as pd
 df = pd.read_csv("startup_funding_cleaned.csv", index_col="Sr No", parse_dates=["Date"])
 
 df["investors"] = df["investors"].fillna("Undisclosed Investors")
-st.dataframe(df)
+st.dataframe(
+    df,
+    column_config={
+        "Date": st.column_config.DateColumn("Date", format="YYYY-MM-DD")
+    },
+)
 
 st.sidebar.title("Startup Funding Analysis")
 option = st.sidebar.selectbox("Select One",["Overall Analysis","StartUp","Investors"])
