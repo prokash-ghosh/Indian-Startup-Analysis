@@ -5,3 +5,5 @@ image.png
 login.py
 startup_funding_cleaned.csv
 startup_funding_backup.csv
+__pycache__/
+*.pyc
