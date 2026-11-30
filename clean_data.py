@@ -104,6 +104,25 @@ def clean_investors(val):
     return s
 
 
+def explode_investors(df):
+    """Split comma-separated investors into individual rows, one investor per row."""
+    df = df.copy()
+    df['Investors Name'] = df['Investors Name'].str.split(',')
+    df = df.explode('Investors Name')
+    df['Investors Name'] = (
+        df['Investors Name']
+        .fillna('')
+        .astype(str)
+        .str.strip(' "\'')
+        .str.replace(r'\s*(?:&|and)\s+others\.?$', '', regex=True, flags=re.IGNORECASE)
+        .str.strip()
+    )
+    # Remove empty entries or standalone 'others' produced after splitting
+    mask_empty = df['Investors Name'].eq('') | df['Investors Name'].str.lower().isin(['others', 'and others'])
+    df = df[~mask_empty]
+    return df
+
+
 def clean_dataset(input_csv='startup_funding.csv', output_csv='startup_funding_cleaned.csv'):
     backup_path = 'startup_funding_backup.csv'
     source_csv = backup_path if os.path.exists(backup_path) else input_csv
@@ -114,13 +133,20 @@ def clean_dataset(input_csv='startup_funding.csv', output_csv='startup_funding_c
     df = pd.read_csv(source_csv)
     print(f"Loaded {len(df)} rows from {source_csv}")
 
+    # Drop Remarks column and set Sr No as index
+    if 'Remarks' in df.columns:
+        df = df.drop(columns=['Remarks'])
+    if 'Sr No' in df.columns:
+        df = df.set_index('Sr No')
+
     # Decode escaped characters across all text columns
     for col in df.columns:
         if df[col].dtype == object or str(df[col].dtype) in ('str', 'string'):
             df[col] = df[col].apply(decode_escaped_text)
 
-    # 1. Clean Date
-    s_date = df['Date dd/mm/yyyy'].astype(str).str.replace('.', '/', regex=False).str.replace('//', '/', regex=False)
+    # 1. Rename Date dd/mm/yyyy to Date and convert to datetime
+    df = df.rename(columns={'Date dd/mm/yyyy': 'Date'})
+    s_date = df['Date'].astype(str).str.replace('.', '/', regex=False).str.replace('//', '/', regex=False)
     s_date = s_date.str.replace('05/072018', '05/07/2018', regex=False).str.replace('01/07/015', '01/07/2015', regex=False)
     extracted = s_date.str.extract(r'(\d{1,2}/\d{1,2}/\d{4})')[0]
     df['Date'] = pd.to_datetime(extracted, format='%d/%m/%Y', errors='coerce')
@@ -225,11 +251,12 @@ def clean_dataset(input_csv='startup_funding.csv', output_csv='startup_funding_c
 
     df['Investment Type'] = df['InvestmentnType'].apply(_clean_investment_type)
 
-    # 7. Clean Investors Name & SubVertical
+    # 7. Clean Investors Name, explode comma-separated investors, & clean SubVertical
     df['Investors Name'] = df['Investors Name'].apply(clean_investors)
+    df = explode_investors(df)
     df['SubVertical'] = df['SubVertical'].fillna('Not Specified').astype(str).str.strip()
 
-    drop_cols = ['Sr No', 'Date dd/mm/yyyy', 'City  Location', 'InvestmentnType', 'Remarks']
+    drop_cols = ['City  Location', 'InvestmentnType']
     cleaned_df = df.drop(columns=[col for col in drop_cols if col in df.columns])
 
     preferred_order = [
@@ -239,8 +266,8 @@ def clean_dataset(input_csv='startup_funding.csv', output_csv='startup_funding_c
     ]
     cleaned_df = cleaned_df[preferred_order]
 
-    cleaned_df.to_csv(output_csv, index=False)
-    cleaned_df.to_csv(input_csv, index=False)
+    cleaned_df.to_csv(output_csv, index=True)
+    cleaned_df.to_csv(input_csv, index=True)
     print(f"Saved {len(cleaned_df)} rows to {output_csv} and {input_csv}")
     return cleaned_df
 
