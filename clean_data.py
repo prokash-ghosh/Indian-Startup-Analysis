@@ -259,10 +259,20 @@ def clean_dataset(input_csv='startup_funding.csv', output_csv='startup_funding_c
     drop_cols = ['City  Location', 'InvestmentnType']
     cleaned_df = df.drop(columns=[col for col in drop_cols if col in df.columns])
 
+    cleaned_df = cleaned_df.rename(columns={
+        'Startup Name': 'startup',
+        'Industry Vertical': 'vertical',
+        'SubVertical': 'subvertical',
+        'City': 'city',
+        'Investors Name': 'investors',
+        'Investment Type': 'round',
+        'Amount in USD': 'amount',
+    })
+
     preferred_order = [
-        'Date', 'Year', 'Month', 'Startup Name', 'Industry Vertical',
-        'SubVertical', 'City', 'Investors Name', 'Investment Type',
-        'Amount in USD', 'Amount in INR (Cr)'
+        'Date', 'Year', 'Month', 'startup', 'vertical',
+        'subvertical', 'city', 'investors', 'round',
+        'amount', 'Amount in INR (Cr)'
     ]
     cleaned_df = cleaned_df[preferred_order]
 
