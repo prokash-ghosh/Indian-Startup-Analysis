@@ -54,11 +54,46 @@ def load_investor_details(investor):
     fig3, ax3 = plt.subplots()
     ax3.plot(year_series.index,year_series.values)
     st.pyplot(fig3)
-                
+def load_overall_analysis():
+    ##total invested amount
+    total = round(df["Amount in INR (Cr)"].sum())
+     
+    ##max amount infused in a startup
+    max_funding = df.groupby("startup")["Amount in INR (Cr)"].max().sort_values(ascending=False).head(1).values[0]
+    
+    #average
+    avg_funding = df.groupby("startup")["Amount in INR (Cr)"].sum().mean()
+
+    #total funded startups
+    num_startups = df["startup"].nunique()
+
+    col1 ,  col2, col3, col4 = st.columns(4)
+    with col1:
+        st.metric("Total",str(total)+" Cr")
+    with col2:
+        st.metric("Max",str(round(max_funding))+" Cr")
+    with col3:
+        st.metric("Average",str(round(avg_funding))+" Cr")
+    with col4:
+        st.metric("No Of Funded startups",num_startups)
+
+    st.header("Month on Month Graph")
+    selected_option = st.selectbox("select type",["Total","Count"])
+    if selected_option == "Total":
+        temp_df = df.groupby(["Year","Month"])["amount"].sum().reset_index()
+    else:
+        temp_df = df.groupby(["Year","Month"])["amount"].count().reset_index()    
+    temp_df["x_axis"]= temp_df["Year"].astype(str) + "-"  + temp_df["Month"].astype(str)
+    fig4, ax4 = plt.subplots()
+    ax4.plot(temp_df["x_axis"],temp_df["amount"])
+    st.pyplot(fig4)
+    
+      
 option = st.sidebar.selectbox("Select One",["Overall Analysis","StartUp","Investors"])
 if option == "Overall Analysis":
     st.title("Overall Analysis")
-    st.dataframe(df)
+    
+    load_overall_analysis()
 elif option == "StartUp":
     startup = st.sidebar.selectbox("Select StartUp",sorted(df["startup"].unique().tolist()))
     bttn1 = st.sidebar.button("Find StartUp Details")
