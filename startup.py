@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 
-df = pd.read_csv("startup_funding_cleaned.csv", index_col="Sr No", parse_dates=["Date"])
+df = pd.read_csv("startup_funding.csv", index_col="Sr No", parse_dates=["Date"])
 df["Date"] = df["Date"].dt.date
 
 st.set_page_config(layout="wide",page_title="Startup Analysis")
