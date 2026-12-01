@@ -28,9 +28,11 @@ An interactive Streamlit dashboard for exploring Indian startup funding data (20
 
 ---
 
-## Data Cleaning (Done by AI Agent)
+## Data Cleaning
 
-The data cleaning pipeline in [`clean_data.py`](clean_data.py) was built and automated by an **AI Agent** to transform the raw `startup_funding.csv` dataset into `startup_funding_cleaned.csv`:
+> *Note: I am still in the learning phase, so the data cleaning pipeline in [`clean_data.py`](clean_data.py) was done with the help of AI.*
+
+The following steps were applied to transform the raw `startup_funding.csv` dataset into the cleaned version:
 
 - **Index & Columns:** Dropped the largely empty `Remarks` column, set `Sr No` as the DataFrame index, and renamed columns (`startup`, `vertical`, `subvertical`, `city`, `investors`, `round`, `amount`).
 - **Date Parsing:** Fixed malformed date formats (e.g., `05/072018`, `12/05.2015`, `22/01//2015`) and converted `Date` to `datetime`.
