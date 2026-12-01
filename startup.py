@@ -277,5 +277,12 @@ else:
     bttn2 = st.sidebar.button("Find Investor Details")
     if bttn2:
         load_investor_details(investor)
-        
-    #st.title("Investor Analysis")
+
+st.sidebar.markdown(
+    """
+    <div style="position: fixed; bottom: 16px; left: 16px; font-size: 14px; opacity: 0.7;">
+        made by Prokash Ghosh
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
