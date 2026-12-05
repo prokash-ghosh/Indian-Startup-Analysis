@@ -2,6 +2,8 @@
 
 An interactive Streamlit dashboard for exploring Indian startup funding data (2015–2020) across overall market trends, individual startups, and investors.
 
+**Live App:** https://indian-startup-analysis-by-prokash.streamlit.app/
+
 ---
 
 ## Features & Uses
